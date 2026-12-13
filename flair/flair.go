@@ -139,33 +139,6 @@ type Client struct {
 	held func() *secrets
 }
 
-// Format keeps what a Client holds out of a formatted value, whatever
-// the verb, and whether the Client is held by value or by pointer.
-func (Client) Format(state fmt.State, _ rune) { _, _ = io.WriteString(state, "flair client") }
-
-// secrets is what a Client must not show: the credentials, and the token
-// they bought.
-type secrets struct {
-	credentials Credentials
-
-	mu sync.Mutex
-	// token is the token held, and leave when it is no longer sent: before
-	// its end, or never when its life was not told.
-	token Token
-	leave time.Time
-}
-
-// hold keeps a token, to be left a minute before its end, or halfway
-// through what is left of a life shorter than two.
-func (s *secrets) hold(token Token) {
-	s.token, s.leave = token, time.Time{}
-
-	if !token.Expires.IsZero() {
-		left := max(time.Until(token.Expires), 0)
-		s.leave = token.Expires.Add(-min(renewAhead, left/2))
-	}
-}
-
 // New is a client for the credentials. Nothing is sent until a method is
 // called: the first asks for a token, unless Options gave one, and a call
 // made within a minute of that token's end asks for another.
@@ -198,6 +171,33 @@ func New(credentials Credentials, opts Options) *Client {
 	}
 
 	return client
+}
+
+// Format keeps what a Client holds out of a formatted value, whatever
+// the verb, and whether the Client is held by value or by pointer.
+func (Client) Format(state fmt.State, _ rune) { _, _ = io.WriteString(state, "flair client") }
+
+// secrets is what a Client must not show: the credentials, and the token
+// they bought.
+type secrets struct {
+	credentials Credentials
+
+	mu sync.Mutex
+	// token is the token held, and leave when it is no longer sent: before
+	// its end, or never when its life was not told.
+	token Token
+	leave time.Time
+}
+
+// hold keeps a token, to be left a minute before its end, or halfway
+// through what is left of a life shorter than two.
+func (s *secrets) hold(token Token) {
+	s.token, s.leave = token, time.Time{}
+
+	if !token.Expires.IsZero() {
+		left := max(time.Until(token.Expires), 0)
+		s.leave = token.Expires.Add(-min(renewAhead, left/2))
+	}
 }
 
 // granted is the token route's answer.
