@@ -1,0 +1,12 @@
+description: "A Go library and command for Flair smart vents and Puck thermostats over Flair's cloud API: homes, rooms, vents and pucks with their readings, and the writes that open a vent or set a room's target"
+topics:
+  - api-client
+  - cli
+  - flair
+  - go
+  - golang
+  - home-automation
+  - hvac
+  - smart-home
+  - smart-vents
+  - thermostat
