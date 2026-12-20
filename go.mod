@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/alecthomas/kong v1.17.0
 	github.com/mycophonic/primordium v0.15.2-0.20261220203840-1f654732bc8b
-	go.farcloser.world/xhttp v0.0.0-20261220000427-34da558d8f3a
+	go.farcloser.world/xhttp v0.0.0-20261220203217-fe314a21817a
 )
 
 require (
